@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+
+# HuggingFace model cache (too large to commit)
+backend/.cache/
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Evaluation output (generated, not source)
+backend/evaluation/evaluation_results.csv
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+.claude/
+
+# Python venv
+venv/
+.venv/
+env/

@@ -1,0 +1,52 @@
+entry,expected_actions,expected_sentiment,test_type,notes
+"I need to call mom tonight to check how she's feeling.",call,neutral,single_intent,basic call with family member
+"Call Dr. Smith tomorrow at 9am about my prescription.",call,neutral,single_intent,call with professional and time reference
+"I should phone Sarah this weekend — she has been going through a tough time.",call,neutral,single_intent,call with name and relative date
+"I have to ring the plumber tomorrow morning. The sink is broken again and I am so frustrated.",call,negative,single_intent,call with negative emotion
+"Finally called my professor today! She was so kind and the conversation made me feel relieved.",call,positive,single_intent,past call with positive outcome
+"I need to call the insurance company before Friday. This whole process is exhausting.",call,negative,single_intent,call with deadline and stress
+"Call the team before Monday's meeting to align on the agenda.",call,neutral,single_intent,professional call with deadline
+"I need to call dad. He rang me three times and I missed it. Feeling guilty about it.",call,negative,single_intent,call with guilt emotion
+"Book a dentist appointment for next Thursday.",appointment,neutral,single_intent,basic appointment with relative date
+"I need to schedule a meeting with my manager next week to discuss my performance review.",appointment,neutral,single_intent,professional appointment
+"Make a doctor's appointment for Friday. I have been feeling unwell all week.",appointment,negative,single_intent,medical appointment with negative sentiment
+"Book a haircut for Saturday morning. I am so excited for my new look!",appointment,positive,single_intent,appointment with excitement
+"I need to set up a meeting with the professor to discuss my thesis progress.",appointment,neutral,single_intent,academic appointment
+"Schedule a dinner reservation at La Paloma for two people this Saturday at 8pm.",appointment,positive,single_intent,restaurant reservation with specific time
+"I have to make an appointment with the lawyer about the contract dispute.",appointment,negative,single_intent,legal appointment with implied stress
+"Book a physiotherapy session for next Wednesday at 5pm. My back has been terrible.",appointment,negative,single_intent,appointment with health complaint
+"Remember to submit the report by end of day Friday.",reminder,neutral,single_intent,basic reminder with deadline
+"Don't forget to pay the electricity bill before the 15th.",reminder,neutral,single_intent,reminder with date
+"I need to follow up with the client on the proposal we sent last week.",reminder,neutral,single_intent,professional follow-up reminder
+"Reminder: renew passport before July. It expires soon and I am nervous about missing it.",reminder,negative,single_intent,reminder with anxiety
+"I need to study for the NLP exam this weekend. I feel so behind and overwhelmed.",reminder,negative,single_intent,academic reminder with stress
+"Submit the group project by Monday night. Almost done and feeling really proud of the work!",reminder,positive,single_intent,reminder with pride
+"Follow up with HR about the job offer by Wednesday.",reminder,neutral,single_intent,professional reminder with deadline
+"Don't forget to buy flowers for mom's birthday this Thursday. She will love it!",reminder,positive,single_intent,reminder with positive anticipation
+"Graduation ceremony is on July 17th at 10am in Madrid.",calendar,positive,single_intent,calendar event with specific date and location
+"Team offsite is scheduled for next Monday and Tuesday in Barcelona.",calendar,neutral,single_intent,multi-day calendar event
+"The conference starts March 5th. I need to book my flights.",calendar,neutral,single_intent,calendar event triggering action
+"Wedding anniversary dinner on the 20th this month.",calendar,positive,single_intent,personal calendar event
+"Final exam is December 15th at 9am. I am already dreading it.",calendar,negative,single_intent,calendar event with dread
+"Company all-hands meeting is next Friday at 3pm.",calendar,neutral,single_intent,recurring professional calendar event
+"Today was such a beautiful day. I felt calm and genuinely grateful for everything.",reflection,positive,single_intent,pure positive reflection
+"I feel completely drained and burned out. Nothing seems to be going right lately.",reflection,negative,single_intent,pure negative reflection
+"Finished the project today. Exhausted but really proud of what we built as a team.",reflection,mixed,single_intent,mixed reflection with pride and fatigue
+"Just a quiet Sunday. Coffee, books, and some much needed rest.",reflection,positive,single_intent,peaceful day reflection
+"I have been feeling anxious about the future lately and I can't seem to shake it.",reflection,negative,single_intent,anxiety-heavy reflection
+"Ordinary day. Went to the office, had some meetings, came home.",reflection,neutral,single_intent,neutral factual reflection
+"I need to call mom tomorrow and also book a dentist appointment for next week.",call;appointment,neutral,multi_intent,two action intents in one entry
+"Remember to submit the project by Monday and call the professor if you have questions.",call;reminder,neutral,multi_intent,reminder plus call in one entry
+"Schedule a meeting with the team next Thursday and follow up with the client by email.",appointment;reminder,neutral,multi_intent,two professional actions
+"I feel so grateful today! I also need to remember to pick up my prescription tomorrow.",reminder,positive,multi_intent,action buried in reflective positive entry
+"Graduation on July 5th! I need to call grandma to invite her.",call;calendar,positive,multi_intent,calendar event plus call with positive emotion
+"I have to book a doctor's appointment this week. I have been exhausted and honestly worried about my health.",appointment,negative,multi_intent,appointment with emotional context
+"I need to call the bank, schedule a meeting with my advisor, and submit the tax form by Friday.",call;appointment;reminder,neutral,multi_intent,three intents in one long entry
+"Celebrated finishing the presentation today! Now I need to follow up with the client on Monday.",reminder,positive,multi_intent,positive reflection triggering a follow-up reminder
+"So tired today. I stayed up until 2am finishing the slides and I am running on empty.",reflection,negative,multi_intent,emotional reflection without clear action
+"Had a great lunch with Francisco. We talked about the new project and I left feeling inspired.",reflection,positive,multi_intent,social reflection with named entity
+"I should probably call the landlord about the heating. Also need to renew my gym membership before it expires.",call;reminder,neutral,multi_intent,two practical actions
+"Tired.",reflection,negative,edge_case,single word — very short entry
+"Great day!",reflection,positive,edge_case,very short positive entry with no action
+"I was thinking maybe I could perhaps look into possibly scheduling something at some point next week.",reminder,neutral,edge_case,vague and hedged language
+"Went to the doctor. Called my sister. Bought groceries and had lunch with Francisco.",call;appointment,neutral,edge_case,dense entry with multiple past actions and named entity
