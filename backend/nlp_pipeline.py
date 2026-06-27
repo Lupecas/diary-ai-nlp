@@ -44,9 +44,8 @@ INTENT_DISPLAY = {
     "The person is expressing feelings or reflecting on their day": "reflection"
 }
 
-# Keyword sets for post-model intent override.
-# The zero-shot model can be confused by temporal markers ("I need to... tomorrow")
-# and scores "reminder" too aggressively. Explicit action verbs are unambiguous.
+# Keyword overrides — explicit action verbs are more reliable than the zero-shot model
+# for common patterns like call verbs and appointment nouns.
 _CALL_VERBS = frozenset({"call", "phone", "ring", "text", "message", "contact", "email"})
 _APPOINTMENT_WORDS = frozenset({
     "appointment", "dentist", "doctor", "physician",
@@ -56,9 +55,7 @@ _APPOINTMENT_WORDS = frozenset({
 
 _SCHEDULING_VERBS = frozenset({"schedule", "book", "arrange", "plan", "set"})
 
-# Event nouns that signal a calendar entry when stated without an action verb.
-# Guard: if the speaker is *doing* something about the event (study, submit, remember…),
-# it's a reminder, not a calendar entry.
+# Calendar nouns that signal a calendar entry when no action verb is present.
 _CALENDAR_NOUNS = frozenset({
     "ceremony", "graduation", "conference", "wedding",
     "concert", "anniversary", "festival", "offsite", "exam",
@@ -70,8 +67,7 @@ _CALENDAR_ACTION_GUARD = _CALL_VERBS | _SCHEDULING_VERBS | frozenset({
     "feel", "feeling", "felt",
 })
 
-# Tokens that strongly signal an action clause; used to guard the " and " split
-# so we don't split reflective coordinate phrases ("calm and grateful").
+# Action trigger words used to guard the "and" split.
 _AND_SPLIT_TRIGGERS = _CALL_VERBS | frozenset({
     "book", "schedule", "remember", "submit", "follow",
     "pay", "renew", "send", "register", "remind",
@@ -115,9 +111,7 @@ class DiaryNLPPipeline:
 
         print("All models ready.")
 
-    # ------------------------------------------------------------------
     # Step 1 — Text preprocessing
-    # ------------------------------------------------------------------
     def preprocess(self, doc) -> dict:
         return {
             "sentences": [s.text.strip() for s in doc.sents],
@@ -126,17 +120,10 @@ class DiaryNLPPipeline:
             "pos_tags": [(t.text, t.pos_) for t in doc if not t.is_space]
         }
 
-    # ------------------------------------------------------------------
     # Steps 2 & 3 — Intent classification + multi-intent detection
-    # Sentences are further split on commas/conjunctions so that a single
-    # spaCy sentence like "call mom, schedule dentist, and submit project"
-    # produces three separate intent classifications.
-    #
-    # Two-phase approach for speed:
-    # 1. Apply keyword overrides first — skip BART entirely for clauses
-    #    where the intent is unambiguous (call verbs, appointment words, etc.).
-    # 2. Batch remaining clauses into a single BART forward pass.
-    # ------------------------------------------------------------------
+    # Sentences are split on commas/conjunctions before classification so
+    # compound entries ("call mom, schedule dentist") get separate intents.
+    # Keyword-matched clauses skip BART; the rest are batched in one pass.
     def classify_intents(self, sentences: list) -> list:
         # Phase 1: collect all valid clauses; short-circuit keyword-matched ones
         clause_list = []  # (clause, keyword_label_or_None)
@@ -187,12 +174,7 @@ class DiaryNLPPipeline:
                 })
         return results
 
-    # ------------------------------------------------------------------
     # Steps 4 & 5 — Named entity recognition + temporal expressions
-    # spaCy extracts PERSON, DATE, TIME entities.
-    # Informal references ("mom", "boss") are caught by the fallback list.
-    # dateparser normalises raw date strings to ISO format.
-    # ------------------------------------------------------------------
     def extract_entities(self, doc, text: str) -> dict:
         people, dates, times, locations = [], [], [], []
 
@@ -228,11 +210,7 @@ class DiaryNLPPipeline:
             })
         return parsed
 
-    # ------------------------------------------------------------------
     # Step 6 — Sentiment analysis
-    # Single-label for short entries; detects "mixed" when sentence-level
-    # sentiments disagree across a longer entry.
-    # ------------------------------------------------------------------
     def analyze_sentiment(self, text: str) -> dict:
         result = self.sentiment_model(text)[0]
         return {
@@ -247,10 +225,7 @@ class DiaryNLPPipeline:
         results = self.sentiment_model(meaningful)
         return [r["label"].lower() for r in results]
 
-    # ------------------------------------------------------------------
     # Step 7 — Emotion detection
-    # Returns all emotion scores sorted by confidence.
-    # ------------------------------------------------------------------
     def detect_emotions(self, text: str) -> list:
         raw = self.emotion_model(text)
         # transformers returns [[{...}]] or [{...}] depending on version
@@ -261,10 +236,7 @@ class DiaryNLPPipeline:
             reverse=True
         )
 
-    # ------------------------------------------------------------------
     # Step 8 — Structured extraction
-    # Ties each action intent to its matched entities from the same sentence.
-    # ------------------------------------------------------------------
     def build_structured_actions(self, intents: list, entities: dict) -> list:
         actions = []
         action_types = {"call", "appointment", "calendar", "reminder", "reflection"}
@@ -283,9 +255,7 @@ class DiaryNLPPipeline:
             })
         return actions
 
-    # ------------------------------------------------------------------
     # Main entry point — runs all 8 steps and returns combined output
-    # ------------------------------------------------------------------
     def analyze(self, text: str) -> dict:
         doc = self.nlp(text)                    # parse once; reused by steps 1 and 4
         preprocessing = self.preprocess(doc)
@@ -326,7 +296,6 @@ def _dedup(lst: list) -> list:
 
 
 def _keyword_override(clause: str, model_label: str) -> str:
-    """Override model label when an unambiguous keyword pattern is present in the clause."""
     lower = clause.lower()
     tokens = set(lower.split())
     if _CALL_VERBS & tokens:
@@ -354,16 +323,8 @@ def _clean_parts(parts: list, min_words: int = 3) -> list:
 
 
 def _split_clauses(sentence: str) -> list:
-    """
-    Split a sentence into clauses for independent intent classification.
-
-    Pass 1 — commas: "call mom, book dentist, submit report" → 3 clauses.
-    Pass 2 — bare 'and': "call mom tomorrow and book dentist" → 2 clauses.
-              Only fires when both sides have ≥4 words AND at least one side
-              contains an action trigger word, so reflective coordinate phrases
-              ("calm and grateful", "anxious and I cannot shake it") are left intact.
-    """
-    # Pass 1: comma split
+    # Pass 1: comma split. Pass 2: "and" split with action-keyword guard
+    # to avoid breaking reflective phrases like "calm and grateful".
     cleaned = _clean_parts(re.split(r',\s*', sentence))
     if len(cleaned) > 1:
         return cleaned

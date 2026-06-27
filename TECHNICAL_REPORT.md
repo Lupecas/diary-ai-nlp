@@ -20,6 +20,12 @@ The proposed system addresses this by running a free-text diary entry through an
 
 ## 2. Field Review
 
+The dominant NLP approaches in commercial journaling tools fall into two categories: single-call LLM inference (Notion AI, ChatGPT integrations) and rule/keyword-based affect detection (Reflectly, Journey). The former produces non-reproducible outputs and cannot be evaluated per component; the latter fails on implicit or mixed emotional states, which are common in first-person diary text.
+
+Privacy constraints add a further architectural consideration. Consumer journaling apps processing intimate personal text under GDPR/CCPA face increasing pressure to minimise data exfiltration, which favours on-device or locally-hosted inference over cloud API calls. A pipeline of open-weight models running locally addresses this directly.
+
+The technical gap this system targets is the absence of a multi-intent, dual-affect extraction pipeline that is simultaneously evaluable, reproducible, and privacy-preserving. Existing solutions handle at most one of these dimensions at a time.
+
 | Application | Strengths | Gaps |
 |-------------|-----------|------|
 | **Notion AI** | Rich editing, GPT-based summaries | No structured action extraction, no emotion analysis |
